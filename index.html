@@ -1,0 +1,92 @@
+# Epreuve-du-Sphinx
+Révisions déclinaisons
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15110d">
+<title>L'Épreuve du Sphinx — Application de grec ancien</title>
+<style>
+:root{--bg:#15110d;--panel:#241d17;--panel2:#30271f;--gold:#d4af37;--cream:#f6ead3;--muted:#b9a88e;--green:#39c878;--red:#ed6254;--blue:#72b7ff}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at top,#3b2b1d 0,#15110d 55%);color:var(--cream);display:flex;justify-content:center;padding:18px}
+.app{width:min(760px,100%);min-height:calc(100vh - 36px);display:flex;flex-direction:column}.top{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 18px}.brand{font-weight:800;font-size:1.05rem}.brand span{color:var(--gold)}
+.screen{background:rgba(36,29,23,.96);border:1px solid rgba(212,175,55,.45);border-radius:24px;box-shadow:0 20px 60px #0008;padding:26px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.hidden{display:none!important}.hero{text-align:center}.sphinx{font-size:4.5rem}.hero h1{font-family:Georgia,serif;font-size:clamp(2rem,7vw,3.4rem);margin:8px 0;color:var(--gold)}.hero p{color:var(--muted);line-height:1.6}.input{width:100%;padding:14px 16px;border-radius:12px;border:1px solid #6e5a3e;background:#17120e;color:var(--cream);font-size:1rem;margin:18px 0}
+.btn{border:0;border-radius:13px;padding:14px 18px;font-weight:800;font-size:1rem;cursor:pointer;background:var(--gold);color:#1a140d;transition:.15s}.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}.btn.secondary{background:transparent;border:1px solid #806c4a;color:var(--cream)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px}.stat{background:#17120e;border-radius:12px;padding:11px;text-align:center;font-weight:800}.stat small{display:block;color:var(--muted);font-weight:500;font-size:.72rem}.progress{height:8px;background:#17120e;border-radius:99px;overflow:hidden;margin-bottom:25px}.progress i{display:block;height:100%;width:0;background:var(--gold);transition:.3s}
+.question{text-align:center}.qnumber{color:var(--muted);font-size:.9rem}.word{font-size:clamp(1.8rem,6vw,2.6rem);font-weight:900;margin:16px 0}.identity{font-size:.9rem;color:var(--muted);background:#17120e;border-radius:12px;padding:12px}.choices{display:grid;gap:11px;margin-top:20px}.choice{background:#2d241d;border:1px solid #66533a;color:var(--cream);padding:15px;border-radius:12px;text-align:left;font-size:1rem;cursor:pointer}.choice:hover{border-color:var(--gold);background:#382d23}.choice.correct{background:#173b28;border-color:var(--green)}.choice.wrong{background:#431f1b;border-color:var(--red)}.feedback{text-align:center;min-height:28px;margin-top:15px;font-weight:800}.footer{display:flex;gap:10px;margin-top:20px}.footer .btn{flex:1}
+.result{text-align:center}.result .big{font-size:4rem}.score{font-size:2.5rem;color:var(--gold);font-weight:900}.summary{background:#17120e;border-radius:14px;padding:15px;margin:20px 0;text-align:left}.summary p{margin:8px 0}.best{color:var(--blue)}
+@media(max-width:520px){body{padding:8px}.screen{padding:18px;border-radius:18px}.stats{font-size:.85rem}.choice{font-size:.92rem}}
+</style>
+</head><body>
+<div class="app">
+  <div class="top"><div class="brand">🏛️ <span>L'Épreuve du Sphinx</span></div><div id="playerLabel"></div></div>
+  <section id="home" class="screen">
+    <div class="hero"><div class="sphinx">🗿</div><h1>L'Épreuve du Sphinx</h1><p>Une aventure pour maîtriser les déclinaisons du grec ancien.<br>30 épreuves · 5 vies · 10 XP par bonne réponse</p>
+      <input id="name" class="input" maxlength="24" placeholder="Ton prénom (facultatif)">
+      <button class="btn" onclick="startGame()">Commencer l'épreuve ⚔️</button>
+      <div id="saved" class="summary hidden"></div>
+    </div>
+  </section>
+  <section id="game" class="screen hidden">
+    <div class="stats"><div class="stat">❤️ <span id="hp">5</span>/5<small>VIES</small></div><div class="stat">🏆 <span id="xp">0</span><small>XP</small></div><div class="stat">📜 <span id="count">1</span>/30<small>ÉPREUVES</small></div></div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="question"><div class="qnumber">Le Sphinx te demande :</div><div id="word" class="word"></div><div id="identity" class="identity"></div><div id="choices" class="choices"></div><div id="feedback" class="feedback"></div></div>
+    <div class="footer"><button class="btn secondary" onclick="quitGame()">Quitter</button><button id="next" class="btn hidden" onclick="nextQuestion()">Continuer →</button></div>
+  </section>
+  <section id="result" class="screen hidden"><div class="result"><div id="resultIcon" class="big">🏆</div><h1 id="resultTitle">Victoire !</h1><div id="score" class="score"></div><div id="summary" class="summary"></div><button class="btn" onclick="startGame()">Rejouer</button><button class="btn secondary" style="margin-top:10px" onclick="showHome()">Accueil</button></div></section>
+</div>
+<script>
+const questions = [
+
+    { word: "τοῖς ἱερεῦσιν", id: "ὁ ἱερεύς, τοῦ ἱερέως — le prêtre", options: ["Datif masculin pluriel", "Accusatif masculin pluriel", "Génitif masculin singulier"], correct: 0 },
+    { word: "τὰ δῶρα", id: "τὸ δῶρον, τοῦ δώρου — le présent, le don", options: ["Accusatif masculin singulier", "Nominatif / Accusatif neutre pluriel", "Datif féminin singulier"], correct: 1 },
+    { word: "ταῖς πόλεσιν", id: "ἡ πόλις, τῆς πόλεως — la cité", options: ["Datif féminin pluriel", "Accusatif féminin singulier", "Génitif féminin pluriel"], correct: 0 },
+    { word: "τῶν ἀδελφῶν", id: "ὁ ἀδελφός, τοῦ ἀδελφοῦ — le frère", options: ["Accusatif masculin pluriel", "Génitif masculin pluriel", "Datif masculin singulier"], correct: 1 },
+    { word: "τὴν θεάν", id: "ἡ θεά, τῆς θεᾶς — la déesse", options: ["Accusatif féminin singulier", "Nominatif féminin pluriel", "Génitif féminin singulier"], correct: 0 },
+    { word: "τοῖς παισίν", id: "ὁ παῖς, τοῦ παιδός — l'enfant", options: ["Accusatif masculin pluriel", "Génitif masculin pluriel", "Datif masculin pluriel"], correct: 2 },
+    { word: "τῶν ἐθνῶν", id: "τὸ ἔθνος, τοῦ ἔθνους — le peuple", options: ["Génitif neutre pluriel", "Nominatif neutre singulier", "Datif neutre pluriel"], correct: 0 },
+    { word: "τῇ μάχῃ", id: "ἡ μάχη, τῆς μάχης — la bataille", options: ["Accusatif féminin singulier", "Datif féminin singulier", "Nominatif féminin pluriel"], correct: 1 },
+    { word: "τὸν βασιλέα", id: "ὁ βασιλεύς, τοῦ βασιλέως — le roi", options: ["Accusatif masculin singulier", "Génitif masculin singulier", "Datif masculin pluriel"], correct: 0 },
+    { word: "τῆς δυνάμεως", id: "ἡ δύναμις, τῆς δυνάμεως — la puissance", options: ["Datif féminin singulier", "Accusatif féminin pluriel", "Génitif féminin singulier"], correct: 2 },
+    { word: "τοὺς ἀνθρώπους", id: "ὁ ἄνθρωπος, τοῦ ἀνθρώπου — l'homme", options: ["Accusatif masculin pluriel", "Génitif masculin pluriel", "Nominatif masculin pluriel"], correct: 0 },
+    { word: "ταῖς ἡδοναῖς", id: "ἡ ἡδονή, τῆς ἡδονῆς — le plaisir", options: ["Génitif féminin pluriel", "Datif féminin pluriel", "Accusatif féminin pluriel"], correct: 1 },
+    { word: "τοῦ γένους", id: "τὸ γένος, τοῦ γένους — la race, le genre", options: ["Nominatif neutre singulier", "Génitif neutre singulier", "Datif neutre singulier"], correct: 1 },
+    { word: "τοῖς φύλαξιν", id: "ὁ φύλαξ, τοῦ φύλακος — le gardien", options: ["Datif masculin pluriel", "Accusatif masculin pluriel", "Génitif masculin singulier"], correct: 0 },
+    { word: "τὴν χώραν", id: "ἡ χώρα, τῆς χώρας — le pays, la région", options: ["Accusatif féminin singulier", "Nominatif féminin pluriel", "Datif féminin singulier"], correct: 0 },
+    { word: "τῷ τέκνῳ", id: "τὸ τέκνον, τοῦ τέκνου — l'enfant", options: ["Génitif neutre singulier", "Datif neutre singulier", "Accusatif neutre singulier"], correct: 1 },
+    { word: "αἱ πόλεις", id: "ἡ πόλις, τῆς πόλεως — la cité", options: ["Nominatif féminin pluriel", "Génitif féminin singulier", "Datif féminin pluriel"], correct: 0 },
+    { word: "τῶν βασιλέων", id: "ὁ βασιλεύς, τοῦ βασιλέως — le roi", options: ["Accusatif masculin pluriel", "Datif masculin pluriel", "Génitif masculin pluriel"], correct: 2 },
+    { word: "τοῦ πολιτοῦ", id: "ὁ πολίτης, τοῦ πολίτου — le citoyen", options: ["Génitif masculin singulier", "Datif masculin singulier", "Accusatif masculin singulier"], correct: 0 },
+    { word: "τὰ ἔθνη", id: "τὸ ἔθνος, τοῦ ἔθνους — le peuple", options: ["Nominatif / Accusatif neutre pluriel", "Génitif neutre singulier", "Datif neutre pluriel"], correct: 0 },
+    { word: "τοὺς παῖδας", id: "ὁ παῖς, τοῦ παιδός — l'enfant", options: ["Accusatif masculin pluriel", "Nominatif masculin pluriel", "Génitif masculin pluriel"], correct: 0 },
+    { word: "τῆς σοφίας", id: "ἡ σοφία, τῆς σοφίας — la sagesse", options: ["Accusatif féminin singulier", "Génitif féminin singulier", "Datif féminin singulier"], correct: 1 },
+    { word: "τῷ ἱερεῖ", id: "ὁ ἱερεύς, τοῦ ἱερέως — le prêtre", options: ["Datif masculin singulier", "Accusatif masculin singulier", "Génitif masculin singulier"], correct: 0 },
+    { word: "τοῖς δώροις", id: "τὸ δῶρον, τοῦ δώρου — le présent, le don", options: ["Datif neutre pluriel", "Accusatif neutre pluriel", "Génitif neutre pluriel"], correct: 0 },
+    { word: "τὸν φύλακα", id: "ὁ φύλαξ, τοῦ φύλακος — le gardien", options: ["Accusatif masculin singulier", "Nominatif masculin singulier", "Datif masculin singulier"], correct: 0 },
+    { word: "ταῖς θεαῖς", id: "ἡ θεά, τῆς θεᾶς — la déesse", options: ["Génitif féminin pluriel", "Datif féminin pluriel", "Accusatif féminin pluriel"], correct: 1 },
+    { word: "τοῦ ἀνθρώπου", id: "ὁ ἄνθρωπος, τοῦ ἀνθρώπου — l'homme", options: ["Génitif masculin singulier", "Datif masculin singulier", "Accusatif masculin singulier"], correct: 0 },
+    { word: "τὰ γένη", id: "τὸ γένος, τοῦ γένους — la race, le genre", options: ["Nominatif / Accusatif neutre pluriel", "Datif neutre singulier", "Génitif neutre pluriel"], correct: 0 },
+    { word: "τὴν δύναμιν", id: "ἡ δύναμις, τῆς δυνάμεως — la puissance", options: ["Accusatif féminin singulier", "Nominatif féminin singulier", "Datif féminin singulier"], correct: 0 },
+    { word: "τῷ ἀδελφῷ", id: "ὁ ἀδελφός, τοῦ ἀδελφοῦ — le frère", options: ["Datif masculin singulier", "Génitif masculin singulier", "Accusatif masculin singulier"], correct: 0 }
+];
+let currentQ=0,hp=5,xp=0,correctAnswers=0,answered=false,player='';
+const $=id=>document.getElementById(id);
+function show(id){['home','game','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function startGame(){player=$('name').value.trim()||'Élève';currentQ=0;hp=5;xp=0;correctAnswers=0;answered=false;$('playerLabel').textContent='👤 '+player;show('game');loadQuestion();}
+function loadQuestion(){
+ if(hp<=0){finish(false);return} if(currentQ>=questions.length){finish(true);return}
+ const q=questions[currentQ]; $('hp').textContent=hp;$('xp').textContent=xp;$('count').textContent=currentQ+1;$('bar').style.width=((currentQ)/questions.length*100)+'%';$('word').textContent=q.word;$('identity').textContent='Issu de : '+q.id;$('feedback').textContent='';$('next').classList.add('hidden');answered=false;
+ const c=$('choices');c.innerHTML='';q.options.forEach((opt,i)=>{const b=document.createElement('button');b.className='choice';b.textContent=opt;b.onclick=()=>answer(i,b);c.appendChild(b)});
+}
+function answer(selected,button){if(answered)return;answered=true;const q=questions[currentQ];document.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+ if(selected===q.correct){button.classList.add('correct');xp+=10;correctAnswers++;$('xp').textContent=xp;$('feedback').style.color='var(--green)';$('feedback').textContent='✨ Correct ! Le Sphinx s’incline.'}
+ else{button.classList.add('wrong');document.querySelectorAll('.choice')[q.correct].classList.add('correct');hp--;$('hp').textContent=hp;$('feedback').style.color='var(--red)';$('feedback').textContent='❌ Faux ! La bonne réponse est : '+q.options[q.correct]}
+ $('next').classList.remove('hidden');if(currentQ===questions.length-1)$('next').textContent='Voir mon résultat 🏆';}
+function nextQuestion(){currentQ++;loadQuestion();}
+function finish(win){$('resultIcon').textContent=win?'🏆':'💀';$('resultTitle').textContent=win?'Victoire !':'Le Sphinx t’a vaincu';$('score').textContent=xp+' XP';const pct=Math.round(correctAnswers/questions.length*100);$('summary').innerHTML='<p><strong>'+correctAnswers+'/30</strong> bonnes réponses ('+pct+' %)</p><p>❤️ Vies restantes : <strong>'+hp+'/5</strong></p>'+(win?'<p>🎉 Tu as franchi les 30 épreuves !</p>':'<p>💡 Revois les déclinaisons et tente à nouveau.</p>');localStorage.setItem('sphinxBest',Math.max(xp,Number(localStorage.getItem('sphinxBest')||0)));const best=Number(localStorage.getItem('sphinxBest')||0);$('summary').innerHTML+='<p class="best">⭐ Meilleur score : '+best+' XP</p>';show('result');}
+function quitGame(){if(confirm('Quitter l’épreuve ? Ta partie en cours sera perdue.'))showHome();}
+function showHome(){show('home');const best=Number(localStorage.getItem('sphinxBest')||0);if(best){$('saved').classList.remove('hidden');$('saved').innerHTML='⭐ Ton meilleur score est de <strong>'+best+' XP</strong>.'}}
+showHome();
+</script></body></html>
